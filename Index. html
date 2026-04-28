@@ -1,0 +1,393 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d1117; }
+#app { font-family: var(--font-mono); min-height: 600px; background: #0d1117; color: #e6e6e6; border-radius: var(--border-radius-lg); overflow: hidden; }
+.screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 600px; padding: 2rem; }
+.screen.active { display: flex; }
+.logo { color: #00d4ff; font-size: 14px; text-align: center; margin-bottom: 2rem; white-space: pre; line-height: 1.3; }
+.auth-box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 2rem; width: 360px; }
+.auth-title { color: #00d4ff; font-size: 14px; margin-bottom: 1.5rem; text-align: center; letter-spacing: 2px; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 11px; color: #8b949e; margin-bottom: 4px; letter-spacing: 1px; }
+.field input { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e6e6e6; padding: 8px 12px; border-radius: 4px; font-family: var(--font-mono); font-size: 13px; outline: none; }
+.field input:focus { border-color: #00d4ff; }
+.btn { width: 100%; background: #00d4ff; color: #0d1117; border: none; padding: 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; cursor: pointer; letter-spacing: 1px; }
+.btn:hover { background: #00b8e6; }
+.err { color: #f85149; font-size: 11px; margin-top: 8px; text-align: center; min-height: 16px; }
+#terminal-screen { min-height: 600px; display: none; flex-direction: column; background: #0d1117; }
+#terminal-screen.active { display: flex; }
+.topbar { background: #161b22; border-bottom: 1px solid #30363d; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; cursor: pointer; }
+.dot.r { background: #f85149; }
+.dot.y { background: #e3b341; }
+.dot.g { background: #3fb950; }
+.topbar-title { flex: 1; text-align: center; font-size: 11px; color: #8b949e; letter-spacing: 1px; }
+.tabs { background: #161b22; display: flex; gap: 4px; padding: 4px 8px; border-bottom: 1px solid #30363d; flex-wrap: wrap; }
+.tab { font-size: 10px; padding: 3px 10px; border-radius: 3px; cursor: pointer; color: #8b949e; border: 1px solid transparent; white-space: nowrap; }
+.tab:hover { color: #e6e6e6; background: #21262d; }
+.tab.active { color: #00d4ff; border-color: #00d4ff; background: #0d2030; }
+.output { flex: 1; overflow-y: auto; padding: 12px; font-size: 12px; line-height: 1.6; }
+.output::-webkit-scrollbar { width: 6px; }
+.output::-webkit-scrollbar-track { background: #0d1117; }
+.output::-webkit-scrollbar-thumb { background: #30363d; }
+.line { white-space: pre-wrap; word-break: break-all; }
+.prompt-line { color: #00d4ff; }
+.prompt-line span { color: #e6e6e6; }
+.out-line { color: #e6e6e6; }
+.err-line { color: #f85149; }
+.ok-line { color: #3fb950; }
+.warn-line { color: #e3b341; }
+.info-line { color: #00d4ff; }
+.input-row { display: flex; align-items: center; padding: 8px 12px; border-top: 1px solid #30363d; background: #0d1117; }
+.ps1 { color: #00d4ff; font-size: 12px; white-space: nowrap; margin-right: 6px; }
+#cmd { flex: 1; background: transparent; border: none; color: #e6e6e6; font-family: var(--font-mono); font-size: 12px; outline: none; }
+.sidebar { background: #161b22; border-right: 1px solid #30363d; width: 160px; min-width: 160px; padding: 8px 0; font-size: 11px; overflow-y: auto; display: none; }
+.sidebar.open { display: block; }
+.sb-title { color: #8b949e; padding: 4px 12px; letter-spacing: 1px; font-size: 10px; }
+.sb-item { padding: 5px 12px; color: #8b949e; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.sb-item:hover { background: #21262d; color: #e6e6e6; }
+.sb-item.active { color: #00d4ff; background: #0d2030; }
+.main-area { display: flex; flex: 1; overflow: hidden; }
+.panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+</style>
+
+<div id="app">
+  <div id="s1" class="screen active">
+    <div class="logo">
+  ██╗  ██╗ █████╗ ██╗     ██╗
+  ██║ ██╔╝██╔══██╗██║     ██║
+  █████╔╝ ███████║██║     ██║
+  ██╔═██╗ ██╔══██║██║     ██║
+  ██║  ██╗██║  ██║███████╗██║
+  ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝</div>
+    <div class="auth-box">
+      <div class="auth-title">ACCESO RESTRINGIDO</div>
+      <div class="field"><label>CONTRASEÑA DE ACCESO</label><input type="password" id="s1pass" placeholder="••••••••" /></div>
+      <button class="btn" onclick="checkS1()">ENTRAR</button>
+      <div class="err" id="s1err"></div>
+    </div>
+  </div>
+
+  <div id="s2" class="screen">
+    <div class="logo">
+  ██╗  ██╗ █████╗ ██╗     ██╗
+  ██║ ██╔╝██╔══██╗██║     ██║
+  █████╔╝ ███████║██║     ██║
+  ██╔═██╗ ██╔══██║██║     ██║
+  ██║  ██╗██║  ██║███████╗██║
+  ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝
+  Linux Rolling Release</div>
+    <div class="auth-box">
+      <div class="auth-title">INICIAR SESIÓN</div>
+      <div class="field"><label>USUARIO</label><input type="text" id="s2user" placeholder="usuario" /></div>
+      <div class="field"><label>CONTRASEÑA</label><input type="password" id="s2pass" placeholder="••••••••" /></div>
+      <button class="btn" onclick="checkS2()">INICIAR SESIÓN</button>
+      <div class="err" id="s2err"></div>
+    </div>
+  </div>
+
+  <div id="terminal-screen">
+    <div class="topbar">
+      <div class="dot r" onclick="newTab()"></div>
+      <div class="dot y" onclick="toggleSidebar()"></div>
+      <div class="dot g" onclick="clearTerm()"></div>
+      <div class="topbar-title">Kali Linux — Terminal</div>
+      <div style="font-size:10px;color:#8b949e;" id="clock"></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="main-area">
+      <div class="sidebar" id="sidebar">
+        <div class="sb-title">HERRAMIENTAS</div>
+        <div class="sb-item" onclick="runTool('nmap')">nmap</div>
+        <div class="sb-item" onclick="runTool('netstat')">netstat</div>
+        <div class="sb-item" onclick="runTool('ifconfig')">ifconfig</div>
+        <div class="sb-item" onclick="runTool('whoami')">whoami</div>
+        <div class="sb-item" onclick="runTool('uname -a')">uname</div>
+        <div class="sb-title" style="margin-top:8px;">ARCHIVOS</div>
+        <div class="sb-item" onclick="runTool('ls -la')">ls -la</div>
+        <div class="sb-item" onclick="runTool('pwd')">pwd</div>
+        <div class="sb-item" onclick="runTool('find / -name *.conf')">find conf</div>
+        <div class="sb-title" style="margin-top:8px;">SISTEMA</div>
+        <div class="sb-item" onclick="runTool('ps aux')">ps aux</div>
+        <div class="sb-item" onclick="runTool('df -h')">df -h</div>
+        <div class="sb-item" onclick="runTool('free -m')">free -m</div>
+        <div class="sb-item" onclick="runTool('history')">history</div>
+        <div class="sb-title" style="margin-top:8px;">RED</div>
+        <div class="sb-item" onclick="runTool('ping 8.8.8.8')">ping</div>
+        <div class="sb-item" onclick="runTool('curl ifconfig.me')">ip pública</div>
+        <div class="sb-item" onclick="runTool('arp -a')">arp -a</div>
+        <div class="sb-item" onclick="runTool('route -n')">route</div>
+      </div>
+      <div class="panel">
+        <div class="output" id="output"></div>
+        <div class="input-row">
+          <div class="ps1" id="ps1">┌──(kali㉿kali)-[~]<br>└─$ </div>
+          <input id="cmd" autofocus spellcheck="false" placeholder="escribe un comando..." />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FS = {
+  '/': { type: 'd', children: ['home','etc','var','tmp','usr','root','bin','dev','proc'] },
+  '/home': { type: 'd', children: ['kali'] },
+  '/home/kali': { type: 'd', children: ['Desktop','Documents','Downloads','Pictures','.bashrc','.zshrc'] },
+  '/home/kali/Desktop': { type: 'd', children: ['readme.txt'] },
+  '/home/kali/Documents': { type: 'd', children: ['notes.txt','passwords.txt'] },
+  '/home/kali/Downloads': { type: 'd', children: [] },
+  '/home/kali/Pictures': { type: 'd', children: [] },
+  '/home/kali/.bashrc': { type: 'f', content: '# ~/.bashrc\nexport PATH=$PATH:/usr/local/bin\nalias ll="ls -la"\nalias la="ls -A"' },
+  '/home/kali/.zshrc': { type: 'f', content: '# ~/.zshrc\nplugins=(git zsh-autosuggestions)\nexport ZSH="$HOME/.oh-my-zsh"' },
+  '/home/kali/Desktop/readme.txt': { type: 'f', content: 'Bienvenido a Kali Linux Browser Edition\nTodos los archivos se guardan en tu navegador.\nEscribe "help" para ver los comandos disponibles.' },
+  '/home/kali/Documents/notes.txt': { type: 'f', content: 'Notas de pentest\n================\n- Recon: nmap, whois, dig\n- Scanning: nikto, dirb, gobuster\n- Exploitation: metasploit, sqlmap\n- Post-exploit: netcat, socat' },
+  '/home/kali/Documents/passwords.txt': { type: 'f', content: '# Contraseñas de prueba (CTF)\nuser:password123\nadmin:admin\nroot:toor\ntest:test' },
+  '/etc': { type: 'd', children: ['passwd','hosts','resolv.conf','os-release'] },
+  '/etc/passwd': { type: 'f', content: 'root:x:0:0:root:/root:/bin/bash\nkali:x:1000:1000:kali,,,:/home/kali:/bin/zsh\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin' },
+  '/etc/hosts': { type: 'f', content: '127.0.0.1 localhost\n127.0.1.1 kali\n::1 localhost ip6-localhost ip6-loopback' },
+  '/etc/resolv.conf': { type: 'f', content: 'nameserver 8.8.8.8\nnameserver 1.1.1.1\nsearch localdomain' },
+  '/etc/os-release': { type: 'f', content: 'PRETTY_NAME="Kali GNU/Linux Rolling"\nNAME="Kali GNU/Linux"\nID=kali\nANSI_COLOR="1;31"\nHOME_URL="https://www.kali.org/"' },
+  '/var': { type: 'd', children: ['log'] },
+  '/var/log': { type: 'd', children: ['syslog','auth.log'] },
+  '/var/log/syslog': { type: 'f', content: 'Apr 28 10:00:01 kali systemd[1]: Started Session 1.\nApr 28 10:00:05 kali kernel: eth0: renamed from vethXXXX\nApr 28 10:01:00 kali cron[1234]: (root) CMD (run-parts /etc/cron.hourly)' },
+  '/var/log/auth.log': { type: 'f', content: 'Apr 28 10:00:01 kali sshd[999]: Server listening on 0.0.0.0 port 22.\nApr 28 10:02:10 kali sudo: kali : TTY=pts/0 ; USER=root ; COMMAND=/bin/bash' },
+  '/tmp': { type: 'd', children: [] },
+  '/root': { type: 'd', children: ['.bash_history'] },
+  '/root/.bash_history': { type: 'f', content: 'nmap -sV 192.168.1.0/24\nmsfconsole\nsqlmap -u "http://target/login.php"\nhydra -l root -P /usr/share/wordlists/rockyou.txt ssh://192.168.1.1' },
+  '/usr': { type: 'd', children: ['bin','share'] },
+  '/usr/bin': { type: 'd', children: ['nmap','metasploit','sqlmap','nikto','hydra','john','hashcat','aircrack-ng','wireshark','burpsuite'] },
+  '/usr/share': { type: 'd', children: ['wordlists'] },
+  '/usr/share/wordlists': { type: 'd', children: ['rockyou.txt'] },
+  '/usr/share/wordlists/rockyou.txt': { type: 'f', content: '[Archivo de 14 millones de contraseñas - demasiado grande para mostrar]' },
+  '/bin': { type: 'd', children: ['bash','sh','ls','cat','grep','find','ps','netstat','ifconfig','ping','curl','wget','chmod','chown','tar','gzip'] },
+  '/dev': { type: 'd', children: ['null','random','urandom','stdin','stdout','stderr'] },
+  '/proc': { type: 'd', children: ['cpuinfo','meminfo','version','net'] }
+};
+
+let cwd = '/home/kali';
+let hist = [];
+let histIdx = -1;
+let tabs = [{ id: 0, name: 'Terminal 1', cwd: '/home/kali' }];
+let activeTab = 0;
+let tabCounter = 1;
+let env = { USER: 'kali', HOME: '/home/kali', SHELL: '/bin/zsh', TERM: 'xterm-256color', PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' };
+
+function checkS1() {
+  const v = document.getElementById('s1pass').value;
+  if(v === 'patata123') {
+    document.getElementById('s1').classList.remove('active');
+    document.getElementById('s2').classList.add('active');
+  } else {
+    document.getElementById('s1err').textContent = 'Contraseña incorrecta.';
+  }
+}
+
+function checkS2() {
+  const u = document.getElementById('s2user').value;
+  const p = document.getElementById('s2pass').value;
+  if(u === 'kali' && p === 'kali') {
+    document.getElementById('s2').classList.remove('active');
+    document.getElementById('terminal-screen').classList.add('active');
+    initTerm();
+    document.getElementById('cmd').focus();
+  } else {
+    document.getElementById('s2err').textContent = 'Usuario o contraseña incorrectos.';
+  }
+}
+
+document.getElementById('s1pass').addEventListener('keydown', e => { if(e.key==='Enter') checkS1(); });
+document.getElementById('s2pass').addEventListener('keydown', e => { if(e.key==='Enter') checkS2(); });
+document.getElementById('s2user').addEventListener('keydown', e => { if(e.key==='Enter') checkS2(); });
+
+function initTerm() {
+  renderTabs();
+  print('info', '┌─────────────────────────────────────────────────┐');
+  print('info', '│           Kali Linux Browser Edition             │');
+  print('info', '│         Rolling Release  |  Kernel 6.6.9         │');
+  print('info', '└─────────────────────────────────────────────────┘');
+  print('ok', 'Bienvenido, kali. Escribe "help" para ver comandos.');
+  print('', '');
+  clock();
+  setInterval(clock, 1000);
+}
+
+function clock() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-ES');
+}
+
+function renderTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = tabs.map(t => `<div class="tab ${t.id===activeTab?'active':''}" onclick="switchTab(${t.id})">${t.name}</div>`).join('') +
+    `<div class="tab" onclick="newTab()" style="color:#3fb950;">+ nueva</div>`;
+}
+
+function newTab() {
+  tabCounter++;
+  tabs.push({ id: tabCounter, name: 'Terminal '+tabCounter, cwd: '/home/kali' });
+  switchTab(tabCounter);
+}
+
+function switchTab(id) {
+  activeTab = id;
+  cwd = tabs.find(t=>t.id===id).cwd;
+  renderTabs();
+  updatePS1();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function clearTerm() {
+  document.getElementById('output').innerHTML = '';
+}
+
+function print(type, text) {
+  const out = document.getElementById('output');
+  const d = document.createElement('div');
+  d.className = 'line ' + (type==='err'?'err-line':type==='ok'?'ok-line':type==='info'?'info-line':type==='warn'?'warn-line':'out-line');
+  d.textContent = text;
+  out.appendChild(d);
+  out.scrollTop = out.scrollHeight;
+}
+
+function printPrompt(cmd) {
+  const out = document.getElementById('output');
+  const d = document.createElement('div');
+  d.className = 'line prompt-line';
+  d.textContent = `┌──(kali㉿kali)-[${cwd.replace('/home/kali','~')}]\n└─$ ${cmd}`;
+  out.appendChild(d);
+}
+
+function updatePS1() {
+  document.getElementById('ps1').textContent = `┌──(kali㉿kali)-[${cwd.replace('/home/kali','~')}]\n└─$ `;
+}
+
+function resolvePath(p) {
+  if(!p || p === '.') return cwd;
+  if(p === '~') return '/home/kali';
+  if(p.startsWith('~/')) p = '/home/kali/' + p.slice(2);
+  if(!p.startsWith('/')) p = cwd + '/' + p;
+  const parts = p.split('/').filter(Boolean);
+  const res = [];
+  for(const part of parts) {
+    if(part === '..') res.pop();
+    else if(part !== '.') res.push(part);
+  }
+  return '/' + res.join('/');
+}
+
+function getNode(p) { return FS[p] || null; }
+
+function runTool(cmd) {
+  document.getElementById('cmd').value = cmd;
+  execCmd(cmd);
+}
+
+function runCommand(raw) {
+  const parts = raw.trim().split(/\s+/);
+  const cmd = parts[0];
+  const args = parts.slice(1);
+
+  if(!cmd) return;
+
+  const cmds = {
+    help: () => {
+      print('info', 'Comandos disponibles:');
+      print('', '  Navegación:  cd, ls, pwd, find, tree');
+      print('', '  Archivos:    cat, touch, mkdir, rm, cp, mv, echo, nano, vi');
+      print('', '  Sistema:     uname, whoami, id, hostname, uptime, date, env');
+      print('', '  Procesos:    ps, kill, top, jobs, bg, fg');
+      print('', '  Red:         ifconfig, netstat, ping, curl, wget, arp, route, nmap');
+      print('', '  Seguridad:   nmap, hydra, sqlmap, john, hashcat, aircrack-ng, nikto');
+      print('', '  Utilidades:  grep, awk, sed, sort, uniq, wc, head, tail, cut');
+      print('', '  Otros:       clear, history, man, which, alias, export, source');
+    },
+    clear: () => clearTerm(),
+    pwd: () => print('', cwd),
+    whoami: () => print('', 'kali'),
+    hostname: () => print('', 'kali'),
+    id: () => print('', 'uid=1000(kali) gid=1000(kali) grupos=1000(kali),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),106(netdev),111(bluetooth),115(lpadmin),122(scanner)'),
+    date: () => print('', new Date().toString()),
+    uptime: () => print('', ' ' + new Date().toLocaleTimeString() + ' up 2:34, 1 user, load average: 0.42, 0.38, 0.29'),
+    env: () => Object.entries(env).forEach(([k,v]) => print('', `${k}=${v}`)),
+    uname: () => {
+      const all = args.includes('-a') || args.includes('--all');
+      print('', all ? 'Linux kali 6.6.9-amd64 #1 SMP PREEMPT Debian 6.6.9-1kali1 x86_64 GNU/Linux' : 'Linux');
+    },
+    echo: () => {
+      let text = args.join(' ');
+      text = text.replace(/\$(\w+)/g, (m,k) => env[k] || '');
+      print('', text);
+    },
+    export: () => {
+      if(args[0] && args[0].includes('=')) {
+        const [k,v] = args[0].split('=');
+        env[k] = v;
+        print('ok', `Variable exportada: ${k}=${v}`);
+      } else {
+        Object.entries(env).forEach(([k,v]) => print('', `declare -x ${k}="${v}"`));
+      }
+    },
+    cd: () => {
+      const target = args[0] || '/home/kali';
+      const p = resolvePath(target);
+      const node = getNode(p);
+      if(!node) { print('err', `bash: cd: ${target}: No such file or directory`); }
+      else if(node.type !== 'd') { print('err', `bash: cd: ${target}: Not a directory`); }
+      else {
+        cwd = p;
+        const t = tabs.find(t=>t.id===activeTab);
+        if(t) t.cwd = cwd;
+        updatePS1();
+      }
+    },
+    ls: () => {
+      const target = args.filter(a=>!a.startsWith('-')).join('') || cwd;
+      const p = resolvePath(target);
+      const node = getNode(p);
+      if(!node) { print('err', `ls: cannot access '${target}': No such file or directory`); return; }
+      const long = args.includes('-l') || args.includes('-la') || args.includes('-al');
+      const all = args.includes('-a') || args.includes('-la') || args.includes('-al');
+      if(node.type === 'f') { print('', p); return; }
+      let items = node.children || [];
+      if(all) items = ['.','..'].concat(items);
+      if(long) {
+        print('', `total ${items.length * 4}`);
+        items.forEach(i => {
+          const fp = p === '/' ? '/'+i : p+'/'+i;
+          const n = getNode(fp);
+          const isDir = !n || n.type === 'd';
+          print('', `${isDir?'d':'─'}rwxr-xr-x  1 kali kali  4096 Apr 28 10:00 ${isDir?'\x1b[1;34m':''}${i}${isDir?'\x1b[0m':''}`);
+        });
+      } else {
+        print('', items.join('  '));
+      }
+    },
+    cat: () => {
+      if(!args[0]) { print('err', 'cat: missing operand'); return; }
+      const p = resolvePath(args[0]);
+      const node = getNode(p);
+      if(!node) { print('err', `cat: ${args[0]}: No such file or directory`); return; }
+      if(node.type === 'd') { print('err', `cat: ${args[0]}: Is a directory`); return; }
+      node.content.split('\n').forEach(l => print('', l));
+    },
+    touch: () => {
+      if(!args[0]) { print('err', 'touch: missing file operand'); return; }
+      const p = resolvePath(args[0]);
+      const dir = p.substring(0, p.lastIndexOf('/')) || '/';
+      const name = p.substring(p.lastIndexOf('/')+1);
+      if(!FS[dir]) { print('err', `touch: cannot touch '${args[0]}': No such file or directory`); return; }
+      if(!FS[p]) { FS[p] = { type: 'f', content: '' }; FS[dir].children.push(name); }
+      print('ok', `Archivo creado: ${p}`);
+    },
+    mkdir: () => {
+      if(!args[0]) { print('err', 'mkdir: missing operand'); return; }
+      const p = resolvePath(args[0]);
+      const dir = p.substring(0, p.lastIndexOf('/')) || '/';
+      const name = p.substring(p.lastIndexOf('/')+1);
+      if(!FS[dir]) { print('err', `mkdir: cannot create directory '${args[0]}': No such file or directory`); return; }
+      if(FS[p]) { print('err', `mkdir: cannot create directory '${args[0]}': File exists`); return; }
+      FS[p] = { type: 'd', children: [] }; FS[dir].children.push(nam
